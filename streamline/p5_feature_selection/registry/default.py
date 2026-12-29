@@ -144,16 +144,16 @@ class DefaultFeatureSelector:
                 uninformative_counts.append(max(0, total_features - len(union_list)))
                 if len(union_list) > max_features_to_keep:
                     new_list, seen, k = [], set(), 0
-                    while len(new_list) < max_features_to_keep:
-                        progressed = False
+                    max_rank_count = max(len(meta_feature_ranks[alg][i]) for alg in alg_order)
+                    while len(new_list) < max_features_to_keep and k < max_rank_count:
                         for alg in alg_order:
                             rl = meta_feature_ranks[alg][i]
                             if k < len(rl):
                                 cand = rl[k]
                                 if cand not in seen and cand in union:
-                                    new_list.append(cand); seen.add(cand); progressed = True
+                                    new_list.append(cand)
+                                    seen.add(cand)
                                     if len(new_list) >= max_features_to_keep: break
-                        if not progressed: break
                         k += 1
                     union_list = new_list
                 union_list.sort()
