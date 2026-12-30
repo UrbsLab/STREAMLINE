@@ -172,7 +172,7 @@ class ModelJob:
         if 0 < self.training_subsample < x_train.shape[0] and getattr(model, "subsampling_allowed", False):
             y_array = np.asarray(y_train)
             model_type = getattr(model, "model_type", None)
-            strategy = str(getattr(model, "subsampling_strategy", "balanced") or "balanced").strip().lower()
+            strategy = str(getattr(model, "subsampling_strategy", "stratified") or "stratified").strip().lower()
 
             if model_type in {"Binary", "Multiclass"} and strategy in {"balanced",}:
                 try:
@@ -202,7 +202,8 @@ class ModelJob:
 
             elif model_type in {"Binary", "Multiclass"} and strategy in {"stratified", "proportional"}:
                 class_values, counts = np.unique(y_array, return_counts=True)
-                if len(class_values) <= 1 or counts.min() < 2 or int(self.training_subsample) < len(class_values):
+                if (len(class_values) <= 1 or counts.min() < 2
+                        or min(int(self.training_subsample), len(y_array) - int(self.training_subsample)) < len(class_values)):
                     logging.warning(
                         "training_subsample stratified sampling is not possible for this class distribution; "
                         "using random sampling instead."

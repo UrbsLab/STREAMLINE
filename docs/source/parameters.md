@@ -166,6 +166,24 @@ These are command-line controls for `python run.py -c ...`, not `.cfg` keys.
 | `do_all` | Not set | Old-style broad toggle that enables or disables all phases when present. |
 | `do_till_report` | Not set | Old-style broad toggle for running phases through the standard report path. |
 
+### Instance Sampling Behavior
+
+P4 applies instance subsets to MultiSURF, MultiSURF*, MultiSWRFDB,
+MultiSWRFDB*, and methods that explicitly declare subset support. P6 enables
+training subsampling for KNN, SVM, ANN, XGB, and HEROS in binary and multiclass
+classification. Other current model wrappers do not enable it.
+
+Both phases sample without replacement from the current CV training fold.
+Class stratification preserves the fold's class proportions, rather than
+equalizing class counts. If class counts or the requested subset size make
+stratification infeasible, sampling falls back to random sampling with a warning.
+Regression sampling is random. A fixed random_state makes sampling reproducible.
+
+P6 model classes can override subsampling_strategy with stratified, random, or
+balanced. The balanced option uses RandomUnderSampler with its auto strategy by
+default. Subsampling is disabled when the requested cap is nonpositive or at
+least the training-fold size. P4 also accepts None to disable it.
+
 ### P1 Data Process
 
 | Parameter | Default value | Description |
@@ -248,7 +266,7 @@ These are command-line controls for `python run.py -c ...`, not `.cfg` keys.
 | `outcome_type` | P1 saved metadata, fallback `None` | Learning task type passed to compatible FI methods. |
 | `instance_label` | P1 saved metadata, fallback `None` | Optional row identifier column. |
 | `random_state` | P1/P4 saved metadata, fallback `0` | Seed for stochastic FI methods. |
-| `instance_subset` | P4 saved metadata, fallback `None` | Optional row cap for expensive FI methods. No subsampling is used when `None`. |
+| `instance_subset` | P4 saved metadata, fallback `None` | Optional training-fold row cap for eligible FI methods. Classification uses random class-stratified sampling, preserving class proportions. Regression uses random sampling. None disables subsampling. |
 | `--list-models` | `False` | CLI-only utility: list discovered feature-importance methods and exit. |
 
 ### P5 Feature Selection
@@ -285,7 +303,7 @@ These are command-line controls for `python run.py -c ...`, not `.cfg` keys.
 | `metric_direction` | `maximize` | Optuna optimization direction. |
 | `n_trials` | `200` | Maximum Optuna trials per model/CV job. |
 | `timeout` | `900` | Maximum Optuna seconds per model/CV job. |
-| `training_subsample` | `0` | Optional training subset size for models with `subsampling_allowed=True`; `0` disables subsampling. |
+| `training_subsample` | `0` | Optional training-fold row cap for KNN, SVM, ANN, XGB, and HEROS in binary and multiclass classification. Defaults to random class-stratified sampling before optimization and fitting. 0 disables subsampling. |
 | `uniform_fi` | `True` | Permutation FI for every model, using CV training data, the modeling scoring metric and 10 repeats. Adds runtime. False prefers built-in FI when available, otherwise permutation FI. |
 | `save_plot` | `False` | Save model-level plots generated during modeling. |
 | `skip_completed_models` | `False` | When `True`, run only failed or missing model/CV jobs. When `False`, rerun requested jobs and overwrite artifacts. |

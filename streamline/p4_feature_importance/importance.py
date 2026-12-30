@@ -4,6 +4,7 @@ import os, time, json, pickle, random, logging
 from typing import Optional, Dict, Any, Tuple, List
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import StratifiedShuffleSplit
 from streamline.p4_feature_importance.utils.fi_loader import (
     load_importance,
     normalize_importance_key,
@@ -253,7 +254,22 @@ class FeatureImportance:
         n = min(len(Xtr), int(self.instance_subset))
         if n >= len(Xtr):
             return Xtr, y_tr
-        idx = Xtr.sample(n, random_state=self.random_state).index
+        positions = np.arange(len(Xtr))
+        if str(self.outcome_type).strip().lower() in {"binary", "multiclass"}:
+            classes, counts = np.unique(y_tr, return_counts=True)
+            if len(classes) > 1 and counts.min() >= 2 and min(n, len(Xtr) - n) >= len(classes):
+                splitter = StratifiedShuffleSplit(
+                    n_splits=1, train_size=n, random_state=self.random_state
+                )
+                positions, _ = next(splitter.split(Xtr, y_tr))
+            else:
+                logging.warning(
+                    "Phase 4 class-stratified instance sampling is not possible for this "
+                    "class distribution and subset size; using random sampling instead."
+                )
+                positions = np.random.default_rng(self.random_state).choice(positions, n, replace=False)
+        else:
+            positions = np.random.default_rng(self.random_state).choice(positions, n, replace=False)
         logging.info(
             "Phase 4 %s using instance_subset=%s (%s of %s training instances).",
             self.model_id,
@@ -261,7 +277,7 @@ class FeatureImportance:
             n,
             len(Xtr),
         )
-        return Xtr.loc[idx], y_tr.loc[idx]
+        return Xtr.iloc[positions], y_tr.iloc[positions]
 
     def _model_dir(self, model) -> str:
         path_name = getattr(model, "path_name", self.model_id)
