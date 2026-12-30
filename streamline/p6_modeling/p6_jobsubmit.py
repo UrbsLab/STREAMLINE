@@ -67,7 +67,7 @@ def main():
     ap.add_argument("--n_trials", type=int, default=200)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--training_subsample", type=int, default=0)
-    ap.add_argument("--uniform_fi", default="0")
+    ap.add_argument("--uniform_fi", default="1")
     ap.add_argument("--save_plot", default="0")
     ap.add_argument("--random_state", default=None)
     ap.add_argument("--skip_completed_models", default="0")

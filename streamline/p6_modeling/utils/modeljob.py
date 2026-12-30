@@ -26,7 +26,7 @@ from streamline.p6_modeling.utils.categorical import (
 class ModelJob:
     def __init__(self, full_path, output_path, experiment_name, cv_count, outcome_label="Class",
                  instance_label=None, scoring_metric='balanced_accuracy', metric_direction='maximize', n_trials=200,
-                 timeout=900, training_subsample=0, uniform_fi=False, save_plot=False, random_state=None,
+                 timeout=900, training_subsample=0, uniform_fi=True, save_plot=False, random_state=None,
                  bypass_one_hot_for_native_models=True, native_categorical_models=None,
                  # NEW: calibration controls (classification only)
                  calibrate=False, calibrate_method="sigmoid", calibrate_cv=5):

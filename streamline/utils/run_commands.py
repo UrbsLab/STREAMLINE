@@ -20,7 +20,27 @@ _CONTROL_DESTS = {
 }
 
 
+def parse_boolean(value: Any) -> bool:
+    normalized = str(value).strip().lower()
+    if normalized in {"1", "true", "t", "yes", "y"}:
+        return True
+    if normalized in {"0", "false", "f", "no", "n"}:
+        return False
+    raise argparse.ArgumentTypeError("Expected true or false (case-insensitive), or 1 or 0.")
+
+
 def add_run_command_args(parser: argparse.ArgumentParser) -> None:
+    boolean_parameters = {
+        "filter_poor_features", "overwrite_cv", "export_scores", "show_plots",
+        "calibrate", "uniform_fi", "save_plot", "skip_completed_models",
+        "bypass_one_hot_for_native_models", "scale_data", "include_ensembles",
+        "make_pdf", "enable_plots", "reuse_existing_figures",
+    }
+    for action in parser._actions:
+        if action.dest in boolean_parameters and action.type is int:
+            action.type = parse_boolean
+            action.metavar = "BOOL"
+            action.help = (action.help or "") + " Accepts true/false (any case) or 1/0."
     parser.add_argument(
         "--ignore_saved_run_command",
         action="store_true",

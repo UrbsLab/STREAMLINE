@@ -5,6 +5,7 @@ from streamline.p6_modeling.utils.loader import list_models, list_all_models, no
 from streamline.utils.run_commands import (
     add_run_command_args,
     apply_saved_run_command,
+    parse_boolean,
     require_args,
     save_run_command_from_args,
     snapshot_args,
@@ -55,7 +56,7 @@ def main():
     ap.add_argument("--n_trials", type=int, default=200)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--training_subsample", type=int, default=0)
-    ap.add_argument("--uniform_fi", type=int, default=0)
+    ap.add_argument("--uniform_fi", type=parse_boolean, default=True)
     ap.add_argument("--save_plot", type=int, default=0)
     ap.add_argument("--random_state", default=None)
     ap.add_argument(

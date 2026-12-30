@@ -286,7 +286,7 @@ These are command-line controls for `python run.py -c ...`, not `.cfg` keys.
 | `n_trials` | `200` | Maximum Optuna trials per model/CV job. |
 | `timeout` | `900` | Maximum Optuna seconds per model/CV job. |
 | `training_subsample` | `0` | Optional training subset size for models with `subsampling_allowed=True`; `0` disables subsampling. |
-| `uniform_fi` | `False` | Use uniform permutation FI handling when supported. |
+| `uniform_fi` | `True` | Permutation FI for every model, using CV training data, the modeling scoring metric and 10 repeats. Adds runtime. False prefers built-in FI when available, otherwise permutation FI. |
 | `save_plot` | `False` | Save model-level plots generated during modeling. |
 | `skip_completed_models` | `False` | When `True`, run only failed or missing model/CV jobs. When `False`, rerun requested jobs and overwrite artifacts. |
 | `bypass_one_hot_for_native_models` | `True` | Allow the native categorical model path when P1 was run with `one_hot_encoding=False`. |

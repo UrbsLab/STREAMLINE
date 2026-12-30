@@ -345,7 +345,7 @@ class ModelingPhaseJob:
         n_trials: int = 200,
         timeout: int = 900,
         training_subsample: int = 0,
-        uniform_fi: bool = False,
+        uniform_fi: bool = True,
         save_plot: bool = False,
         random_state: Optional[int] = None,
         skip_completed_models: bool = False,
