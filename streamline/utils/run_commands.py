@@ -44,24 +44,41 @@ def apply_saved_run_command(
 
     exp_root = resolve_experiment_root(args)
     if exp_root is None:
-        logging.warning("run_commands.pickle not used for %s: experiment path could not be resolved.", phase)
+        logging.debug("run_commands.pickle not used for %s: experiment path could not be resolved.", phase)
         return args
+
+    shared_args = {}
+    if phase != "p1_data_process":
+        metadata_path = exp_root / "metadata.pickle"
+        if metadata_path.is_file():
+            try:
+                with metadata_path.open("rb") as handle:
+                    metadata = pickle.load(handle)
+                if isinstance(metadata, dict):
+                    for key, label in {
+                        "n_splits": "CV Partitions",
+                        "outcome_label": "Outcome Label",
+                        "outcome_type": "Outcome Type",
+                        "instance_label": "Instance Label",
+                    }.items():
+                        if label in metadata:
+                            shared_args[key] = metadata[label]
+            except Exception as exc:
+                logging.warning("Could not read %s: %s", metadata_path, exc)
+
+        p1_args = load_phase_run_command(exp_root, "p1_data_process").get("args", {})
+        if isinstance(p1_args, dict):
+            for key in ("n_splits", "outcome_label", "outcome_type", "instance_label"):
+                if key not in shared_args and p1_args.get(key) is not None:
+                    shared_args[key] = p1_args[key]
 
     stored = load_phase_run_command(exp_root, phase)
-    if not stored:
-        logging.warning(
-            "No saved run command found for %s at %s; using parser/metadata defaults.",
-            phase,
-            exp_root / RUN_COMMANDS_FILENAME,
-        )
-        return args
-
     saved_args = stored.get("args") or {}
-    if not isinstance(saved_args, dict):
-        return args
+    if isinstance(saved_args, dict):
+        shared_args.update(saved_args)
 
     explicit = _explicit_dests(parser, argv if argv is not None else sys.argv[1:])
-    for key, value in saved_args.items():
+    for key, value in shared_args.items():
         if key in _CONTROL_DESTS or key in explicit or not hasattr(args, key):
             continue
         setattr(args, key, copy.deepcopy(value))
